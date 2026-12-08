@@ -1,0 +1,3 @@
+# 原始体育场形赛道，可用于固定选择原地图或生成对应预览。
+map:
+  path: maps/stadium_300/map.yaml

@@ -1,0 +1,150 @@
+# 当前锥桶任务的统一配置。命令行参数优先于本文件。
+# 修改后下次启动生效；正在运行的进程不会自动重载。
+training:
+  steps: 1000000                 # 累计目标，包含 checkpoint 已训练的步数
+  resume: auto                  # 最近保存模型，或指定 zip 路径
+  from_scratch: false
+  log_root: logs
+  logdir: null
+  device: cpu
+  seed: 42
+  checkpoint_freq: 10000
+
+ppo:
+  learning_rate: 0.0003
+  n_steps: 512
+  batch_size: 128
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: null
+  normalize_advantage: true
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  target_kl: null
+  use_sde: false
+
+policy:                        # 新建模型时使用；续训必须与旧模型结构一致
+  name: MlpLstmPolicy
+  lstm_hidden_size: 256
+  n_lstm_layers: 1
+  shared_lstm: false
+  enable_critic_lstm: true
+  actor_layers: [64, 64]
+  critic_layers: [64, 64]
+  log_std_init: 0.0
+
+environment:
+  host: 127.0.0.1
+  port: 2000
+  fps: 20
+  observation: vision
+  reuse_world: false
+  max_seconds: 150.0
+  random_start: true
+  weather_randomization: false
+  dropout: 0.0
+  position_noise: 0.0
+  vehicle: vehicle.tesla.model3
+  rpc_timeout: 60.0
+  sensor_timeout: 10.0
+  settle_seconds: 1.5
+  spawn_lateral_noise: 0.2
+
+map:
+  # 地图定义文件，相对项目根目录；几何参数保存在各地图自己的 map.yaml。
+  path: maps/technical_300/map.yaml
+  # 新复杂赛道：maps/technical_300/map.yaml
+
+perception:
+  width: 960
+  height: 540
+  fov: 110.0
+  max_range: 30.0
+  cone_count: 24               # 改变数量会改变模型输入维度，旧模型无法直接续训
+  camera_x: 1.5
+  camera_z: 1.5
+  camera_pitch: -8.0
+  memory_seconds: 0.2
+  hsv_lower: [0, 45, 65]
+  hsv_upper: [28, 255, 255]
+  speed_scale: 8.0             # 保留旧模型输入尺度；不是限速
+  lateral_speed_scale: 4.0
+  yaw_rate_scale: 2.0
+
+action:
+  reference_sampling: arc_length # 修正弯道位置/速度采样；legacy_x 可复现旧行为
+  curve_samples: 161
+  speed_min: 6.0
+  speed_max: 10.0
+  speed_ramp: 1.5
+  x1_range: [4.0, 8.0]
+  x2_range: [10.0, 16.0]
+  y1_limit: 3.0
+  y2_limit: 5.0
+
+mpc:
+  horizon_seconds: 1.2
+  speed_min: -0.2
+  speed_max: 10.0
+  acceleration_min: -3.0
+  acceleration_max: 2.0
+  steering_limit: 0.5
+  steering_rate: 0.5
+  state_weights: [3.0, 6.0, 2.0, 8.0]
+  input_weights: [0.2, 0.5]
+  change_weights: [0.2, 2.0]
+  terminal_multiplier: 2.0
+  solver: ECOS
+
+reward:
+  progress: 2.0
+  cross_track: 4.0
+  heading: 3.0
+  time: 0.05
+  control_change: 0.05
+  solver_failure: 1.0
+  lap_complete: 100.0
+  collision: -100.0
+  out_of_bounds: -100.0
+  stalled: -10.0
+  reverse: -10.0
+  timeout: 0.0
+
+termination:
+  stalled_seconds: 8.0
+  reverse_seconds: 3.0
+  stopped_speed: 0.2
+  reverse_delta: -0.05
+  checkpoint_distance: 25.0
+  cone_collision_radius: 0.18
+
+control:
+  throttle_offset: 0.25
+  throttle_acceleration_scale: 3.0
+  brake_acceleration_scale: 3.0
+
+evaluation:
+  episodes: 10
+  output: logs/cone_evaluation
+
+preview:
+  output: logs/cone_preview
+  steps: 30
+
+visualization:
+  enabled: true                # 在 CARLA 窗口中显示当前规划路径
+  show_control_points: true     # 紫色：PPO 输出的两个路径控制点
+  show_full_path: true          # 蓝色：完整规划曲线，直到第二个控制点
+  show_mpc_prediction: false    # 绿色：MPC 预测轨迹，可单独打开
+  draw_every_n_steps: 2         # 减少调试绘图开销
+  max_segments: 12
+  height: 0.3                  # 相对车辆原点的绘图高度，单位 m
+  life_time: 0.05              # 最多保留一个绘制周期，减少多条旧路径重影
+  thickness: 0.12
+  path_color: [0, 220, 255]     # 青色：实际送入 MPC 的参考路径
+  full_path_color: [100, 130, 220]
+  control_point_color: [255, 0, 255]
+  prediction_color: [0, 255, 0]

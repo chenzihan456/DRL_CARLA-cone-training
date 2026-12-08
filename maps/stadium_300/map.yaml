@@ -1,0 +1,11 @@
+schema_version: 1
+id: stadium_300
+name: 300 m 体育场形赛道
+kind: stadium
+terrain: ../common/training_pad.xodr
+geometry:
+  length: 300.0
+  radius: 20.0
+  width: 5.0
+  straight_spacing: 3.0
+  bend_spacing: 2.0

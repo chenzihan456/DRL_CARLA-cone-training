@@ -1,0 +1,3 @@
+# 继承 train.yaml 的训练参数，只选择新的复杂赛道。
+map:
+  path: maps/technical_300/map.yaml

@@ -1,0 +1,14 @@
+# CARLA Python API 0.9.12 is installed separately to match the local server.
+# Versions below match the existing Python 3.8 carla-drl environment.
+numpy==1.24.4
+opencv-python==4.9.0.80
+gymnasium==0.29.1
+stable-baselines3==2.2.1
+sb3-contrib==2.2.1
+torch==2.1.2
+cvxpy==1.4.1
+ecos==2.0.12
+matplotlib==3.7.4
+tensorboard==2.14.0
+PyYAML==6.0.2
+scipy==1.10.1
