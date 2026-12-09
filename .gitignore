@@ -17,3 +17,7 @@ plotting/
 .pytest_cache/
 *.pem
 *.key
+
+# Local archive of the upstream project; excluded from publication.
+legacy/
+docs/references/

@@ -46,7 +46,7 @@ def config(args):
                      reuse_world=args.reuse_world, random_start=not args.fixed_start,
                      max_seconds=args.max_seconds, weather_randomization=args.weather_randomization,
                      dropout=args.dropout, position_noise=args.position_noise, **extras,
-                     **{key:s[key] for key in ('map','track','perception','action','mpc','reward','termination','control','visualization')})
+                     **{key:s[key] for key in ('map','track','perception','action','mpc','reward','termination','control')})
 
 
 def arguments(args):

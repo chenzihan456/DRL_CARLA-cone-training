@@ -1,5 +1,7 @@
 # 300 m 锥桶闭环环境
 
+发布说明：仓库仅包含锥桶训练项目。下文所述原始任务归档仅在本地保留，不随仓库发布。
+
 当前锥桶实现集中在 `cone_racing/`，参数集中在 `config/train.yaml`，根目录保留训练、评估和预览入口。原始 `World.py`、`train.py`、`Controller/` 等归档在 `legacy/original/`。使用本机已有的 `D:\anaconda3\envs\carla-drl\python.exe`，不要使用默认 Python 3.13。本机 CARLA 服务端为 0.9.12；以 Python API 实际握手结果核对兼容性。
 
 配置优先级：命令行覆盖所选 YAML，所选 YAML 覆盖默认 `config/train.yaml`。每次运行将完整有效配置保存为 `resolved_config.yaml`，日志中的 `config.json` 同时保留原有字段以兼容旧的日志分析。只检查参数和续训来源可运行 `python train_cone.py --dry-run`，不会连接 CARLA。

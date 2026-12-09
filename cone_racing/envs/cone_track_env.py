@@ -11,7 +11,6 @@ from cone_racing.tracks.map_catalog import create_track
 from cone_racing.perception.cone_detector import ConeDetector, ConeMemory, pack_cones
 from cone_racing.envs.cone_mpc import ConeMPC, action_path
 from cone_racing.settings import defaults
-from cone_racing.visualization import draw_planning_overlay,world_control_points,world_full_curve
 
 _ENV=defaults('environment')
 
@@ -41,7 +40,6 @@ class EnvConfig:
     reward: dict = field(default_factory=lambda:defaults('reward'))
     termination: dict = field(default_factory=lambda:defaults('termination'))
     control: dict = field(default_factory=lambda:defaults('control'))
-    visualization: dict = field(default_factory=lambda:defaults('visualization'))
 
 
 class ConeTrackEnv(gym.Env):
@@ -245,14 +243,6 @@ class ConeTrackEnv(gym.Env):
         acceleration, steering = command
         failed = status not in ('optimal', 'optimal_inaccurate')
         self.solver_failures += int(failed)
-        visual=dict(self.config.visualization)
-        if visual['enabled'] and self.steps % visual['draw_every_n_steps']==0:
-            visual['life_time']=min(visual['life_time'],self.config.dt*visual['draw_every_n_steps'])
-            points=world_control_points(action,[transform.location.x,transform.location.y],yaw,self.config.action)
-            prediction=self.mpc.z.value[:2].T if not failed and self.mpc.z.value is not None else None
-            full_path=world_full_curve(action,[transform.location.x,transform.location.y],yaw,self.config.action) if visual['show_full_path'] else None
-            draw_planning_overlay(self.world.debug,self.carla,reference[:,:2],points,prediction,
-                                  transform.location.z,visual,full_path=full_path)
         # Match the real vehicle steering limit, rather than the original fixed 35 deg.
         max_angle = max(w.max_steer_angle for w in self.player.get_physics_control().wheels)
         steer = np.clip(steering / max(math.radians(max_angle), 0.1), -1, 1)

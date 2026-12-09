@@ -24,7 +24,6 @@ _KEYS = {
     'control': 'throttle_offset throttle_acceleration_scale brake_acceleration_scale',
     'evaluation': 'episodes output',
     'preview': 'output steps',
-    'visualization': 'enabled show_control_points show_full_path show_mpc_prediction draw_every_n_steps max_segments height life_time thickness path_color full_path_color control_point_color prediction_color',
 }
 
 
@@ -69,17 +68,6 @@ def validate_config(c):
     positive('termination','stalled_seconds','reverse_seconds','stopped_speed','checkpoint_distance','cone_collision_radius')
     positive('control','throttle_acceleration_scale','brake_acceleration_scale')
     positive('evaluation','episodes')
-    positive('visualization','draw_every_n_steps','max_segments','life_time','thickness','height')
-    for key in ('draw_every_n_steps','max_segments'):
-        if type(c['visualization'][key]) is not int:
-            raise ValueError('visualization.%s must be an integer' % key)
-    for key in ('enabled','show_control_points','show_full_path','show_mpc_prediction'):
-        if type(c['visualization'][key]) is not bool:
-            raise ValueError('visualization.%s must be true or false' % key)
-    for key in ('path_color','full_path_color','control_point_color','prediction_color'):
-        color=c['visualization'][key]
-        if not isinstance(color,list) or len(color)!=3 or any(type(v) is not int or not 0<=v<=255 for v in color):
-            raise ValueError('visualization.%s must contain three RGB integers in [0,255]' % key)
     if not 0 < c['ppo']['gamma'] <= 1 or not 0 <= c['ppo']['gae_lambda'] <= 1:
         raise ValueError('Invalid PPO discount or GAE lambda')
     if c['ppo']['ent_coef'] < 0 or c['ppo']['vf_coef'] < 0 or not 0 < c['ppo']['clip_range'] < 1:

@@ -1,5 +1,7 @@
 # 2026-12-08 目录与配置整理
 
+本文为历史整理记录；其中原始任务归档和参考论文仅在本地保留，已从发布版本移除。
+
 项目路径：`D:\CollisionAvoidance-Carla-DRL-MPC-main\CollisionAvoidance-Carla-DRL-MPC-original`。
 
 ## 文件迁移

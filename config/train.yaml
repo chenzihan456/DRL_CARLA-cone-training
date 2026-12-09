@@ -133,18 +133,3 @@ evaluation:
 preview:
   output: logs/cone_preview
   steps: 30
-
-visualization:
-  enabled: true                # 在 CARLA 窗口中显示当前规划路径
-  show_control_points: true     # 紫色：PPO 输出的两个路径控制点
-  show_full_path: true          # 蓝色：完整规划曲线，直到第二个控制点
-  show_mpc_prediction: false    # 绿色：MPC 预测轨迹，可单独打开
-  draw_every_n_steps: 2         # 减少调试绘图开销
-  max_segments: 12
-  height: 0.3                  # 相对车辆原点的绘图高度，单位 m
-  life_time: 0.05              # 最多保留一个绘制周期，减少多条旧路径重影
-  thickness: 0.12
-  path_color: [0, 220, 255]     # 青色：实际送入 MPC 的参考路径
-  full_path_color: [100, 130, 220]
-  control_point_color: [255, 0, 255]
-  prediction_color: [0, 255, 0]

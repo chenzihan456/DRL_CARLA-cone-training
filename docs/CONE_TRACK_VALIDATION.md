@@ -1,6 +1,6 @@
 # 实测记录：2026-12-07
 
-说明：本文保留早期实验的路径、参数和测试结论，不能视为当前版本的验证。2026-12-08 代码已迁入 `cone_racing/`，旧任务归档到 `legacy/original/`，运行说明与最新参数以根目录 README 和 `config/train.yaml` 为准。日志目录和历史模型路径保留。
+说明：本文保留早期实验的路径、参数和测试结论，不能视为当前版本的验证。2026-12-08 代码已迁入 `cone_racing/`，旧任务仅在本地归档，不随仓库发布。运行说明与最新参数以根目录 README 和 `config/train.yaml` 为准。日志目录和历史模型路径保留。
 
 项目目录：`D:\CollisionAvoidance-Carla-DRL-MPC-main\CollisionAvoidance-Carla-DRL-MPC-original`。
 

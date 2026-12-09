@@ -24,7 +24,6 @@ preview_cone_track.py          # 保留的预览入口
 tests/                        # 无需启动 CARLA 的测试
 logs/                         # 历史模型、日志、配置快照与备份
 docs/                         # 使用说明、历史验证记录、参考论文
-legacy/original/              # 原始静态车辆避障项目，不参与锥桶训练
 ```
 
 ## 日常使用
@@ -79,7 +78,6 @@ python -m unittest discover -s tests -v
 | `action` / `mpc` | 目标速度、路径点范围、预测时域、约束与代价 |
 | `reward` / `termination` | 奖励权重、终止条件 |
 | `control` | 加速度到油门、刹车的映射 |
-| `visualization` | CARLA 中的规划路径、控制点和可选 MPC 预测轨迹 |
 
 当前数值沿用整理前设置：20 Hz、105 维观测、目标速度 6–10 m/s、MPC 上限 10 m/s，横向/航向惩罚权重 1.2/0.8。速度归一化仍为 8 m/s，保持已有模型的输入语义。改变锥桶数量、网络结构或归一化会影响 checkpoint 兼容性或策略输入分布。
 
@@ -87,18 +85,10 @@ python -m unittest discover -s tests -v
 
 地图统一保存在 [maps/](maps/README.md)。原地图为 `maps/stadium_300/map.yaml`，新复杂地图为 `maps/technical_300/map.yaml`。在 YAML 中修改 `map.path` 即可选择；每个地图自己的 `geometry` 和控制点在对应的 `map.yaml` 中设置。训练/评估会保存地图快照和哈希，离线预览不连接 CARLA。
 
-## 查看规划路径
+## 参考路径采样
 
-`config/train.yaml` 的 `visualization.enabled: true` 默认开启实时调试绘图：蓝色细线是完整的 Actor 曲线（直到第二个控制点），青色线是实际送入 MPC 的时间采样参考，紫色小圆点是 Actor 的两个控制点。控制点可能位于当前预测时域之外，青色线只画控制器实际使用的部分。开启 `show_mpc_prediction` 可叠加绿色 MPC 预测轨迹。
-
-绘图每 2 个环境步更新，线条最多保留一个绘制周期且限制线段数，避免历史轨迹重影；圆点使用小字形替代 CARLA 的方块状 DebugPoint。需使用有窗口的 CARLA 才能直接观看；旧训练进程不会热加载此功能，下次重启续训后生效。显示颜色避开当前橙色锥桶的检测色域，不改变策略观测结构。
-
-MPC 的默认预测时域仍为 1.2 s，所以青色线约对应未来 1.2 s 的行驶距离，静止起步时尤其短；完整蓝线不等于整条都已传给 MPC。`action.reference_sampling: arc_length` 修正旧版把行驶距离当成前向 x 距离的问题：沿曲线弧长按速度积分采样，加减速均从当前实测速度平滑起步。若时域超过第二点，沿末端切线延伸，避免参考位置不动但参考速度非零。
-
-采样修正会改变控制行为，已有模型可以加载，但需通过新日志续训和独立评估适应；`legacy_x` 可恢复旧采样以作对照。训练阶段的随机动作和未约束的曲线曲率仍可能造成形状跳变，不能仅靠加长青线或绘图平滑来消除。确定性评估入口会使用动作均值，应先区分探索噪声与策略本身的问题。
-
-原始避障任务保存在 `legacy/original/`，可从项目根目录使用 `python legacy/original/train.py` 等旧入口；旧任务的历史说明位于该目录的 README。它不使用新 YAML，也不参与当前锥桶任务的自动续训。
+`action.reference_sampling: arc_length` 沿曲线弧长按速度积分采样，加减速从当前实测速度平滑起步。MPC 默认预测时域为 1.2 s，超过第二个控制点后沿末端切线延伸。`legacy_x` 可恢复旧采样以作对照。确定性评估使用动作均值。
 
 ## Upstream and license
 
-Based on [gustavomoers/CollisionAvoidance-Carla-DRL-MPC](https://github.com/gustavomoers/CollisionAvoidance-Carla-DRL-MPC), which also credits [yangggzhang/Carla-MPC](https://github.com/yangggzhang/Carla-MPC). Original code and documentation are retained in `legacy/original/`. The original MIT license and author attribution are preserved in [LICENSE](LICENSE).
+Based on [gustavomoers/CollisionAvoidance-Carla-DRL-MPC](https://github.com/gustavomoers/CollisionAvoidance-Carla-DRL-MPC), which also credits [yangggzhang/Carla-MPC](https://github.com/yangggzhang/Carla-MPC). This repository contains the cone-training project; the upstream task source and thesis are excluded. The original MIT license and author attribution are preserved in [LICENSE](LICENSE).

@@ -20,7 +20,7 @@ def action_control_points(action, config=None):
 
 
 def _curve_at_x(points, distance):
-    """Shared Hermite geometry for visualization and controller sampling."""
+    """Hermite geometry for planned paths and controller sampling."""
     x1,y1=points[1]
     x2,y2=points[2]
     # Piecewise cubic Hermite, tangent continuous and initially aligned with ego.
